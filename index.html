@@ -242,9 +242,9 @@ const code=r=>'DT1|'+['type','sup','desc','bud','quo','pr','po','don','inv','tot
 /* opened from the Power App: the part after # is the app's own web link, and details go back to that link only */
 const back=(()=>{try{const u=new URL(decodeURIComponent(location.hash.slice(1)));return u.protocol==='https:'&&u.hostname==='apps.powerapps.com'?u:null}catch{return null}})();
 /* restartApp makes Power Apps start fresh, otherwise an app that is already open ignores the details */
-const appLinks=r=>{const d='&restartApp=true&d='+encodeURIComponent(code(r)),u=new URL(back);u.searchParams.delete('restartApp');u.searchParams.delete('d');u.hash='';
+const appLinks=r=>{const d='&restartApp=true&d='+encodeURIComponent(code(r)),u=new URL(back);u.searchParams.delete('restartApp');u.searchParams.delete('d');const own=u.searchParams.get('own')==='1';u.searchParams.delete('own');u.hash='';
 const web=u.href+(u.search?'':'?x=1')+d,m=u.pathname.match(/^\/play\/e\/([\w-]+)\/a\/([\w-]+)$/),t=u.searchParams.get('tenantId');
-return{web,app:m&&t?'ms-apps:///providers/Microsoft.PowerApps/apps/'+m[2]+'?tenantId='+encodeURIComponent(t)+'&environmentId='+encodeURIComponent(m[1])+d:null}};
+return{web,app:m&&t?(own?'ms-mobile-apps':'ms-apps')+':///providers/Microsoft.PowerApps/apps/'+m[2]+'?tenantId='+encodeURIComponent(t)+'&environmentId='+encodeURIComponent(m[1])+d:null}};
 const sendApp=r=>{const l=appLinks(r),phone=/Android|iPhone|iPad/.test(navigator.userAgent)&&l.app;left=true;view('sent');const b=document.createElement('div');b.id='sent';$('take').before(b);
 b.innerHTML='<h2>Opening DocuTracker</h2><p>If it did not open with the details, use one of these.</p><a class="b go" id="s1">Open in the app</a><a class="b" id="s2">Open in the browser</a><button id="s4">Back to the details</button><button id="s3">Scan another purchase</button>';$('s3').onclick=reset;$('s4').onclick=()=>{left=false;view('chk')};
 $('s1').href=l.app||l.web;$('s2').href=l.web;$('s1').hidden=!l.app;scrollTo(0,0);
